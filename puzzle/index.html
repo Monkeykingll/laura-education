@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>观音姐姐 · 汉字拼图</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    font-family: -apple-system, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+    min-height: 100vh;
+    background: #f5f0e8 url("bg.png") center top / cover no-repeat fixed;
+    padding: 16px 12px 30px;
+    -webkit-tap-highlight-color: transparent;
+    user-select: none;
+  }
+  .overlay { position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: rgba(245,240,232,0.7); backdrop-filter: blur(3px); pointer-events: none; z-index: 0; }
+  .container { max-width: 400px; margin: 0 auto; position: relative; z-index: 1; }
+
+  .header { text-align: center; padding: 12px 0 8px; }
+  .header .title { font-size: 1.5em; font-weight: 800; color: #5a3e28; }
+  .header .sub { color: #8b7355; font-size: 0.9em; margin-top: 2px; }
+  .score { display: inline-block; background: linear-gradient(135deg, #c41e3a, #e85d5d); color: #fff; border-radius: 20px; padding: 5px 14px; margin-top: 8px; font-size: 0.85em; font-weight: 600; }
+
+  .card { background: rgba(255,255,255,0.92); backdrop-filter: blur(10px); border-radius: 20px; padding: 20px 16px; margin-top: 12px; box-shadow: 0 4px 20px rgba(90,62,40,0.1); border: 1px solid rgba(139,115,85,0.1); position: relative; }
+  .card::before { content: ''; position: absolute; top: 0; left: 20px; right: 20px; height: 3px; background: linear-gradient(90deg, transparent, #c41e3a, transparent); }
+
+  .hint { text-align: center; margin-bottom: 16px; }
+  .target { font-size: 2em; font-weight: 800; color: #c41e3a; background: linear-gradient(135deg, #fff5f0, #ffe8e8); border-radius: 12px; padding: 6px 18px; display: inline-block; border: 2px dashed #c41e3a; }
+  .target.hidden { color: transparent; border-color: #ddd; background: #faf8f5; }
+  .hint-info { color: #8b7355; font-size: 0.85em; margin-top: 6px; }
+
+  .puzzle-label { text-align: center; color: #8b7355; font-size: 0.85em; font-weight: 600; margin-bottom: 8px; }
+  .grid { display: grid; grid-template-columns: repeat(2, 96px); gap: 3px; justify-content: center; margin-bottom: 16px; }
+  .slot { width: 96px; height: 96px; border: 2px dashed #d4c5a9; border-radius: 12px; background: rgba(245,240,232,0.6); transition: all 0.2s; }
+  .slot.over { border-color: #c41e3a; background: #fff0f0; transform: scale(1.03); }
+  .slot.filled { border: 2px solid #27ae60; background: #f0faf5; }
+  .slot canvas { width: 100%; height: 100%; border-radius: 10px; }
+
+  .pieces-label { text-align: center; color: #8b7355; font-size: 0.85em; font-weight: 600; margin-bottom: 8px; }
+  .pieces { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; padding: 14px; min-height: 110px; background: linear-gradient(135deg, #faf8f5, #f5f0e8); border-radius: 16px; border: 2px dashed #d4c5a9; }
+  .piece { width: 88px; height: 88px; border-radius: 12px; border: 2px solid #8b7355; background: #fff; box-shadow: 0 3px 10px rgba(0,0,0,0.1); cursor: grab; touch-action: none; transition: transform 0.15s; overflow: hidden; }
+  .piece:active { cursor: grabbing; transform: scale(1.08); }
+  .piece canvas { width: 100%; height: 100%; border-radius: 10px; }
+  .piece.used { opacity: 0.15; pointer-events: none; border-color: #ddd; }
+
+  .controls { display: flex; gap: 8px; margin-top: 14px; }
+  .btn { flex: 1; padding: 12px; border: none; border-radius: 12px; font-size: 0.95em; font-weight: 600; cursor: pointer; }
+  .btn:active { transform: scale(0.95); }
+  .btn-hint { background: #faf8f5; color: #5a3e28; border: 2px solid #d4c5a9; }
+  .btn-speak { background: linear-gradient(135deg, #8b7355, #a08060); color: #fff; }
+  .btn-next { background: linear-gradient(135deg, #5a3e28, #8b7355); color: #fff; }
+
+  .success-overlay { position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: rgba(0,0,0,0.45); display: none; align-items: center; justify-content: center; z-index: 100; }
+  .success-overlay.show { display: flex; }
+  .success-card { background: #fff; border-radius: 24px; padding: 28px 24px; text-align: center; max-width: 280px; width: 85%; animation: pop 0.3s ease; }
+  @keyframes pop { 0% { transform: scale(0.8); opacity: 0; } 100% { transform: scale(1); opacity: 1; } }
+  .success-card .emoji { font-size: 3.5em; }
+  .success-card .msg { font-size: 1.3em; font-weight: 700; color: #5a3e28; margin: 10px 0 4px; }
+  .success-card .py { color: #c41e3a; font-size: 1.1em; }
+  .success-card .mean { color: #8b7355; margin-top: 6px; font-size: 0.9em; }
+  .success-btn { margin-top: 18px; padding: 12px 28px; border: none; border-radius: 14px; background: linear-gradient(135deg, #27ae60, #2ecc71); color: #fff; font-size: 1.1em; font-weight: 600; cursor: pointer; }
+
+  .confetti { position: fixed; top: -10px; font-size: 1.5em; animation: fall 3s linear forwards; pointer-events: none; z-index: 200; }
+  @keyframes fall { 0% { transform: translateY(0) rotate(0); opacity: 1; } 100% { transform: translateY(100vh) rotate(720deg); opacity: 0; } }
+  @keyframes shake { 0%,100% { transform: translateX(0); } 25% { transform: translateX(-6px); } 75% { transform: translateX(6px); } }
+
+  .footer { text-align: center; color: rgba(90,62,40,0.5); padding: 14px 0 8px; font-size: 0.8em; }
+</style>
+</head>
+<body>
+<div class="overlay"></div>
+<div class="container">
+  <div class="header">
+    <div class="title">🧩 汉字拼图</div>
+    <div class="sub">拼一拼，学汉字</div>
+    <div class="score">⭐ 完成 <span id="done">0</span> / <span id="total">10</span></div>
+  </div>
+
+  <div class="card">
+    <div class="hint">
+      <div class="target hidden" id="hintChar">?</div>
+      <div class="hint-info" id="hintInfo"></div>
+    </div>
+    <div class="puzzle-label">📍 把碎片拖到正确位置</div>
+    <div class="grid" id="grid"></div>
+    <div class="pieces-label">🧩 碎片区域</div>
+    <div class="pieces" id="pieces"></div>
+    <div class="controls">
+      <button class="btn btn-hint" onclick="showHint()">💡 提示</button>
+      <button class="btn btn-speak" onclick="speak()">🔊 听发音</button>
+      <button class="btn btn-next" onclick="next()">⏭️ 下一个</button>
+    </div>
+  </div>
+
+  <div class="footer">🙏 观音姐姐 · 西游记汉字拼图</div>
+</div>
+
+<div class="success-overlay" id="overlay">
+  <div class="success-card">
+    <div class="emoji">🎉</div>
+    <div class="msg" id="sMsg">拼对了！太棒了！</div>
+    <div class="py" id="sPy"></div>
+    <div class="mean" id="sMean"></div>
+    <button class="success-btn" onclick="closeSuccess()">继续玩 →</button>
+  </div>
+</div>
+
+<script>
+const chars = [
+  { c: '山', p: 'shān', m: 'mountain · 山', w: '大山、花果山' },
+  { c: '石', p: 'shí', m: 'stone · 石头', w: '石头、石头里' },
+  { c: '大', p: 'dà', m: 'big · 大', w: '大王、大瀑布' },
+  { c: '天', p: 'tiān', m: 'sky · 天', w: '天空、天上' },
+  { c: '王', p: 'wáng', m: 'king · 王', w: '大王、美猴王' },
+  { c: '水', p: 'shuǐ', m: 'water · 水', w: '水果、瀑布' },
+  { c: '火', p: 'huǒ', m: 'fire · 火', w: '火山、大火' },
+  { c: '日', p: 'rì', m: 'sun · 日', w: '日出、日子' },
+  { c: '月', p: 'yuè', m: 'moon · 月', w: '月亮、月光' },
+  { c: '人', p: 'rén', m: 'person · 人', w: '大人、人们' },
+];
+
+let cur = 0, done = 0, placed = 0, hintShown = false, dragEl = null;
+
+function init() {
+  document.getElementById('total').textContent = chars.length;
+  load(0);
+}
+
+function load(idx) {
+  cur = idx % chars.length; placed = 0; hintShown = false;
+  const ch = chars[cur];
+  document.getElementById('hintChar').textContent = '?';
+  document.getElementById('hintChar').classList.add('hidden');
+  document.getElementById('hintInfo').textContent = '';
+
+  // Grid slots
+  const grid = document.getElementById('grid');
+  grid.innerHTML = '';
+  for (let i = 0; i < 4; i++) {
+    const s = document.createElement('div'); s.className = 'slot'; s.dataset.i = i;
+    s.ondragover = e => { e.preventDefault(); s.classList.add('over'); };
+    s.ondragleave = () => s.classList.remove('over');
+    s.ondrop = e => { e.preventDefault(); s.classList.remove('over'); onDrop(s); };
+    grid.appendChild(s);
+  }
+
+  // Pieces (shuffled)
+  const area = document.getElementById('pieces');
+  area.innerHTML = '';
+  const order = shuffle([0,1,2,3]);
+  for (const p of order) {
+    const piece = document.createElement('div'); piece.className = 'piece'; piece.dataset.p = p;
+    piece.draggable = true;
+    const cvs = document.createElement('canvas'); cvs.width = 88; cvs.height = 88;
+    drawPiece(cvs, p, ch.c);
+    piece.appendChild(cvs);
+
+    piece.ondragstart = e => { dragEl = piece; e.dataTransfer.setData('text', p); setTimeout(() => piece.style.opacity = '0.3', 0); };
+    piece.ondragend = () => { piece.style.opacity = '1'; dragEl = null; };
+
+    // Touch support
+    let clone = null;
+    piece.ontouchstart = e => { e.preventDefault(); dragEl = piece; const t = e.touches[0]; clone = piece.cloneNode(true); clone.style.cssText = 'position:fixed;z-index:999;width:88px;height:88px;pointer-events:none;opacity:0.8;border-radius:12px;'; document.body.appendChild(clone); moveT(clone, t); piece.style.opacity = '0.3'; };
+    piece.ontouchmove = e => { e.preventDefault(); if (clone) moveT(clone, e.touches[0]); };
+    piece.ontouchend = e => { e.preventDefault(); if (clone) { clone.remove(); clone = null; } piece.style.opacity = '1'; const t = e.changedTouches[0]; const el = document.elementFromPoint(t.clientX, t.clientY); if (el && el.closest('.slot')) onDrop(el.closest('.slot')); dragEl = null; };
+
+    area.appendChild(piece);
+  }
+}
+
+function moveT(clone, t) { clone.style.left = (t.clientX - 44) + 'px'; clone.style.top = (t.clientY - 44) + 'px'; }
+
+function drawPiece(canvas, pos, ch) {
+  const ctx = canvas.getContext('2d');
+  const w = 88, h = 88;
+  const col = pos % 2, row = (pos / 2) | 0;
+  ctx.clearRect(0, 0, w, h);
+  ctx.fillStyle = '#faf8f5'; ctx.fillRect(0, 0, w, h);
+  ctx.save(); ctx.beginPath(); ctx.rect(0, 0, w, h); ctx.clip();
+  ctx.translate(-col * 100, -row * 100);
+  ctx.font = 'bold 200px "PingFang SC","Microsoft YaHei",serif';
+  ctx.fillStyle = '#5a3e28'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  ctx.fillText(ch, 100, 108);
+  ctx.restore();
+  ctx.strokeStyle = 'rgba(139,115,85,0.12)'; ctx.lineWidth = 1;
+  if (col === 0) { ctx.beginPath(); ctx.moveTo(w, 0); ctx.lineTo(w, h); ctx.stroke(); }
+  if (row === 0) { ctx.beginPath(); ctx.moveTo(0, h); ctx.lineTo(w, h); ctx.stroke(); }
+}
+
+function onDrop(slot) {
+  if (!dragEl || slot.querySelector('canvas')) return;
+  const p = parseInt(dragEl.dataset.p), s = parseInt(slot.dataset.i);
+  if (p === s) {
+    const cvs = dragEl.querySelector('canvas').cloneNode(true); cvs.style.width = '100%'; cvs.style.height = '100%'; cvs.style.borderRadius = '10px';
+    slot.innerHTML = ''; slot.appendChild(cvs); slot.classList.add('filled');
+    dragEl.classList.add('used'); placed++;
+    beep(600);
+    if (placed === 4) setTimeout(success, 400);
+  } else { slot.style.animation = 'shake 0.4s'; setTimeout(() => slot.style.animation = '', 400); beep(300); }
+}
+
+function showHint() { hintShown = true; const ch = chars[cur]; const el = document.getElementById('hintChar'); el.textContent = ch.c; el.classList.remove('hidden'); document.getElementById('hintInfo').textContent = ch.p + ' · ' + ch.w; speak(); }
+function success() { const ch = chars[cur]; document.getElementById('sPy').textContent = ch.c + ' · ' + ch.p; document.getElementById('sMean').textContent = ch.m + ' | ' + ch.w; document.getElementById('overlay').classList.add('show'); done++; document.getElementById('done').textContent = done; speak(); confetti(); }
+function closeSuccess() { document.getElementById('overlay').classList.remove('show'); next(); }
+function next() { document.getElementById('overlay').classList.remove('show'); load(cur + 1); }
+
+function speak() { if ('speechSynthesis' in window) { window.speechSynthesis.cancel(); const ch = chars[cur]; const u = new SpeechSynthesisUtterance(ch.c); u.lang = 'zh-CN'; u.rate = 0.75; u.pitch = 1.2; const v = window.speechSynthesis.getVoices().find(v => v.lang.startsWith('zh')); if (v) u.voice = v; window.speechSynthesis.speak(u); } }
+function beep(f) { try { const c = new (window.AudioContext || window.webkitAudioContext)(), o = c.createOscillator(), g = c.createGain(); o.connect(g); g.connect(c.destination); o.frequency.value = f; o.type = 'sine'; g.gain.value = 0.08; g.gain.exponentialRampToValueAtTime(0.001, c.currentTime + 0.08); o.start(); o.stop(c.currentTime + 0.08); } catch(e) {} }
+function shuffle(a) { const b = [...a]; for (let i = b.length - 1; i > 0; i--) { const j = (Math.random() * (i + 1)) | 0; [b[i], b[j]] = [b[j], b[i]]; } return b; }
+function confetti() { const e = ['🎉','🌟','⭐','🎊','✨','🎈','💫','🏆']; for (let i = 0; i < 25; i++) { setTimeout(() => { const el = document.createElement('div'); el.className = 'confetti'; el.textContent = e[i % e.length]; el.style.left = (Math.random() * 100) + 'vw'; el.style.animationDuration = (2 + Math.random() * 2) + 's'; document.body.appendChild(el); setTimeout(() => el.remove(), 4000); }, i * 80); } }
+
+if ('speechSynthesis' in window) window.speechSynthesis.onvoiceschanged = () => window.speechSynthesis.getVoices();
+init();
+</script>
+</body>
+</html>
