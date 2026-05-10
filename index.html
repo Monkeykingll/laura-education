@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>观音姐姐 — 第1课：石猴出世</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    font-family: -apple-system, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+    min-height: 100vh;
+    padding: 20px 16px 40px;
+    -webkit-tap-highlight-color: transparent;
+    background: #f5f0e8 url("bg.png") center top / cover no-repeat fixed;
+  }
+  .overlay {
+    position: fixed; top: 0; left: 0; right: 0; bottom: 0;
+    background: rgba(245,240,232,0.7);
+    backdrop-filter: blur(3px);
+    pointer-events: none; z-index: 0;
+  }
+  .container { max-width: 430px; margin: 0 auto; position: relative; z-index: 1; }
+
+  .header { text-align: center; padding: 24px 0 14px; }
+  .header .seal { display: inline-block; background: #c41e3a; color: #fff; border-radius: 6px; padding: 4px 12px; font-size: 0.75em; font-weight: 700; letter-spacing: 2px; margin-bottom: 12px; box-shadow: 0 2px 8px rgba(196,30,58,0.3); }
+  .header .mascot { font-size: 4.5em; display: block; animation: float 3s ease-in-out infinite; filter: drop-shadow(0 4px 12px rgba(0,0,0,0.15)); }
+  @keyframes float { 0%,100% { transform: translateY(0) rotate(0deg); } 50% { transform: translateY(-8px) rotate(2deg); } }
+  .header h1 { color: #5a3e28; font-size: 1.7em; font-weight: 800; text-shadow: 0 1px 3px rgba(0,0,0,0.08); letter-spacing: 1px; }
+  .header .sub { color: #8b7355; font-size: 1em; margin-top: 4px; }
+  .lesson-badge { display: inline-block; background: linear-gradient(135deg, #c41e3a, #e85d5d); border-radius: 20px; padding: 6px 18px; margin-top: 12px; font-size: 0.85em; color: #fff; font-weight: 600; box-shadow: 0 2px 8px rgba(196,30,58,0.25); }
+
+  .card {
+    background: rgba(255,255,255,0.88);
+    backdrop-filter: blur(10px);
+    border-radius: 20px;
+    padding: 24px 20px;
+    margin-top: 16px;
+    box-shadow: 0 4px 20px rgba(90,62,40,0.1), 0 1px 4px rgba(90,62,40,0.06);
+    position: relative; overflow: hidden;
+    border: 1px solid rgba(139,115,85,0.12);
+  }
+  .card::before { content: ''; position: absolute; top: 0; left: 20px; right: 20px; height: 3px; background: linear-gradient(90deg, transparent, #c41e3a, transparent); border-radius: 0 0 3px 3px; }
+  .card-title { font-size: 1.2em; font-weight: 700; color: #5a3e28; margin-bottom: 14px; display: flex; align-items: center; gap: 8px; }
+
+  .play-btn { display: flex; align-items: center; justify-content: center; gap: 10px; width: 100%; padding: 16px; border: none; border-radius: 14px; background: linear-gradient(135deg, #5a3e28, #8b7355); color: #fff; font-size: 1.15em; font-weight: 600; cursor: pointer; transition: all 0.2s; box-shadow: 0 4px 12px rgba(90,62,40,0.2); }
+  .play-btn:hover { transform: translateY(-2px); }
+  .play-btn:active { transform: scale(0.97); }
+  .play-btn .icon { font-size: 1.5em; }
+  .play-btn.playing { background: linear-gradient(135deg, #c41e3a, #e85d5d); animation: pulse 1.5s infinite; }
+  @keyframes pulse { 0%,100% { box-shadow: 0 0 0 0 rgba(196,30,58,0.3); } 50% { box-shadow: 0 0 0 12px rgba(196,30,58,0); } }
+
+  .mini-play { display: inline-flex; align-items: center; justify-content: center; background: linear-gradient(135deg, #5a3e28, #8b7355); color: #fff; border: none; border-radius: 50%; width: 40px; height: 40px; font-size: 1.1em; cursor: pointer; transition: all 0.2s; box-shadow: 0 2px 8px rgba(90,62,40,0.2); flex-shrink: 0; }
+  .mini-play:hover { transform: scale(1.1); }
+  .mini-play:active { transform: scale(0.9); }
+  .mini-play.playing { background: linear-gradient(135deg, #c41e3a, #e85d5d); animation: pulse 1s infinite; }
+
+  rt { font-size: 0.55em; color: #8b7355; font-weight: 500; letter-spacing: 0.5px; }
+  .hl rt { color: #c41e3a; font-weight: 700; }
+
+  .story { font-size: 1.25em; line-height: 2.8; color: #444; padding: 0 4px; }
+  .story .hl { color: #c41e3a; font-weight: 700; background: linear-gradient(transparent 60%, #ffeaa7 60%); padding: 0 2px; }
+  .story p { margin-bottom: 14px; }
+
+  .char-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; }
+  .char-card { text-align: center; padding: 12px 4px 10px; border-radius: 14px; background: linear-gradient(135deg, #faf8f5, #f5f0e8); cursor: pointer; transition: all 0.25s; border: 2px solid transparent; }
+  .char-card:active { transform: scale(0.92); }
+  .char-card.active { border-color: #c41e3a; background: #fff5f0; transform: scale(1.08); box-shadow: 0 4px 12px rgba(196,30,58,0.2); }
+  .char-card .char { font-size: 2.4em; font-weight: 800; color: #5a3e28; display: block; line-height: 1.1; }
+  .char-card .pinyin { font-size: 0.75em; color: #c41e3a; margin-top: 3px; font-weight: 600; }
+  .char-card .meaning { font-size: 0.65em; color: #bbb; margin-top: 2px; }
+  .char-card .story-tip { font-size: 0.7em; color: #666; margin-top: 8px; display: none; line-height: 1.4; background: #fff; border-radius: 8px; padding: 6px; }
+  .char-card.active .story-tip { display: block; animation: fadeIn 0.3s; }
+
+  .quiz-item { margin-bottom: 18px; }
+  .quiz-item:last-child { margin: 0; }
+  .quiz-q { font-weight: 600; color: #333; margin-bottom: 10px; font-size: 1em; line-height: 2; }
+  .quiz-opt { padding: 14px 16px; border-radius: 14px; border: 2px solid #e8e0d4; background: #faf8f5; cursor: pointer; font-size: 1em; margin-bottom: 6px; transition: all 0.2s; line-height: 1.8; }
+  .quiz-opt:active { transform: scale(0.97); }
+  .quiz-opt.correct { border-color: #27ae60 !important; background: #e8f8f0 !important; color: #27ae60; font-weight: 700; animation: pop 0.3s; }
+  .quiz-opt.wrong { border-color: #e74c3c !important; background: #fde8e8 !important; color: #e74c3c; animation: shake 0.4s; }
+  .quiz-opt.disabled { pointer-events: none; opacity: 0.5; }
+  @keyframes pop { 0%{transform:scale(1)} 50%{transform:scale(1.05)} 100%{transform:scale(1)} }
+  @keyframes shake { 0%,100%{transform:translateX(0)} 25%{transform:translateX(-5px)} 75%{transform:translateX(5px)} }
+  .result-box { text-align: center; padding: 16px; margin-top: 12px; border-radius: 16px; font-size: 1.2em; display: none; }
+  .result-box.perfect { background: linear-gradient(135deg, #e8f8f0, #d4efdf); color: #27ae60; }
+  .result-box.good { background: linear-gradient(135deg, #fff5f5, #ffe8e8); color: #e74c3c; }
+
+  .chat-bubble { background: linear-gradient(135deg, #faf8f5, #fff8f0); border-radius: 20px; padding: 16px 18px; margin-bottom: 10px; border: 1px solid rgba(139,115,85,0.15); display: flex; gap: 12px; align-items: flex-start; }
+  .chat-bubble .speaker { font-weight: 700; color: #5a3e28; margin-bottom: 6px; font-size: 0.9em; white-space: nowrap; }
+  .chat-bubble .content { flex: 1; }
+  .chat-bubble .msg { color: #555; font-size: 0.95em; line-height: 2; }
+
+  .footer { text-align: center; color: rgba(90,62,40,0.5); padding: 20px 0 10px; font-size: 0.8em; }
+
+  .confetti { position: fixed; top: -10px; font-size: 1.5em; animation: fall 3s linear forwards; pointer-events: none; z-index: 100; }
+  @keyframes fall { 0% { transform: translateY(0) rotate(0deg); opacity: 1; } 100% { transform: translateY(100vh) rotate(720deg); opacity: 0; } }
+  @keyframes fadeIn { from { opacity:0; transform:translateY(-5px); } to { opacity:1; transform:translateY(0); } }
+</style>
+</head>
+<body>
+<div class="overlay"></div>
+<div class="container">
+  <div class="header">
+    <div class="seal">西游记</div>
+    <span class="mascot">🙏</span>
+    <h1>观音姐姐讲故事</h1>
+    <div class="sub">石猴出世</div>
+    <div class="lesson-badge">📚 第 1 课 / 共 30 课</div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">📖 听故事</div>
+    <button class="play-btn" id="playBtn" onclick="playAudio()">
+      <span class="icon">🔊</span>
+      <span id="playLabel">观音姐姐讲故事</span>
+    </button>
+    <audio id="storyAudio" src="story.mp3" preload="auto"></audio>
+    <div class="story">
+      <p><ruby>很<rt>hěn</rt></ruby><ruby>久<rt>jiǔ</rt></ruby><ruby>很<rt>hěn</rt></ruby><ruby>久<rt>jiǔ</rt></ruby><ruby>以<rt>yǐ</rt></ruby><ruby>前<rt>qián</rt></ruby>，<ruby>在<rt>zài</rt></ruby><ruby>一<rt>yī</rt></ruby><ruby>座<rt>zuò</rt></ruby><ruby>很<rt>hěn</rt></ruby><ruby>高<rt>gāo</rt></ruby><ruby>很<rt>hěn</rt></ruby><ruby>高<rt>gāo</rt></ruby><ruby>的<rt>de</rt></ruby><ruby>山<rt>shān</rt></ruby><ruby>上<rt>shàng</rt></ruby>，<ruby>有<rt>yǒu</rt></ruby><ruby>一<rt>yī</rt></ruby><ruby>座<rt>zuò</rt></ruby><ruby>山<rt>shān</rt></ruby><ruby>叫<rt>jiào</rt></ruby><span class="hl"><ruby>花<rt>huā</rt></ruby><ruby>果<rt>guǒ</rt></ruby><ruby>山<rt>shān</rt></ruby></span>。</p>
+      <p><ruby>山<rt>shān</rt></ruby><ruby>上<rt>shàng</rt></ruby><ruby>有<rt>yǒu</rt></ruby><ruby>一<rt>yī</rt></ruby><ruby>块<rt>kuài</rt></ruby><ruby>很<rt>hěn</rt></ruby><ruby>大<rt>dà</rt></ruby><ruby>很<rt>hěn</rt></ruby><ruby>大<rt>dà</rt></ruby><ruby>的<rt>de</rt></ruby><span class="hl"><ruby>石<rt>shí</rt></ruby><ruby>头<rt>tou</rt></ruby></span>。<ruby>这<rt>zhè</rt></ruby><ruby>块<rt>kuài</rt></ruby><ruby>石<rt>shí</rt></ruby><ruby>头<rt>tou</rt></ruby><ruby>可<rt>kě</rt></ruby><ruby>不<rt>bù</rt></ruby><ruby>一<rt>yī</rt></ruby><ruby>般<rt>bān</rt></ruby>——<ruby>它<rt>tā</rt></ruby><ruby>吸<rt>xī</rt></ruby><ruby>收<rt>shōu</rt></ruby><ruby>了<rt>le</rt></ruby><ruby>好<rt>hǎo</rt></ruby><ruby>多<rt>duō</rt></ruby><ruby>好<rt>hǎo</rt></ruby><ruby>多<rt>duō</rt></ruby><ruby>年<rt>nián</rt></ruby><ruby>的<rt>de</rt></ruby><ruby>太<rt>tài</rt></ruby><ruby>阳<rt>yáng</rt></ruby><ruby>和<rt>hé</rt></ruby><ruby>月<rt>yuè</rt></ruby><ruby>亮<rt>liang</rt></ruby><ruby>的<rt>de</rt></ruby><ruby>光<rt>guāng</rt></ruby>。</p>
+      <p><ruby>有<rt>yǒu</rt></ruby><ruby>一<rt>yī</rt></ruby><ruby>天<rt>tiān</rt></ruby>，"<ruby>啪<rt>pā</rt></ruby>"<ruby>的<rt>de</rt></ruby><ruby>一<rt>yī</rt></ruby><ruby>声<rt>shēng</rt></ruby>——<ruby>石<rt>shí</rt></ruby><ruby>头<rt>tou</rt></ruby><ruby>裂<rt>liè</rt></ruby><ruby>开<rt>kāi</rt></ruby><ruby>了<rt>le</rt></ruby>！</p>
+      <p><ruby>从<rt>cóng</rt></ruby><ruby>石<rt>shí</rt></ruby><ruby>头<rt>tou</rt></ruby><ruby>里<rt>lǐ</rt></ruby><ruby>蹦<rt>bèng</rt></ruby><ruby>出<rt>chū</rt></ruby><ruby>来<rt>lái</rt></ruby><ruby>一<rt>yī</rt></ruby><ruby>个<rt>ge</rt></ruby>……<span class="hl"><ruby>小<rt>xiǎo</rt></ruby><ruby>猴<rt>hóu</rt></ruby><ruby>子<rt>zi</rt></ruby></span>！</p>
+      <p><ruby>花<rt>huā</rt></ruby><ruby>果<rt>guǒ</rt></ruby><ruby>山<rt>shān</rt></ruby><ruby>上<rt>shàng</rt></ruby><ruby>有<rt>yǒu</rt></ruby><ruby>一<rt>yī</rt></ruby><ruby>道<rt>dào</rt></ruby><ruby>大<rt>dà</rt></ruby><ruby>瀑<rt>pù</rt></ruby><ruby>布<rt>bù</rt></ruby>，<ruby>哗<rt>huā</rt></ruby><ruby>啦<rt>lā</rt></ruby><ruby>啦<rt>lā</rt></ruby><ruby>地<rt>de</rt></ruby><ruby>流<rt>liú</rt></ruby><ruby>着<rt>zhe</rt></ruby><ruby>水<rt>shuǐ</rt></ruby>。<ruby>其<rt>qí</rt></ruby><ruby>他<rt>tā</rt></ruby><ruby>猴<rt>hóu</rt></ruby><ruby>子<rt>zi</rt></ruby><ruby>都<rt>dōu</rt></ruby><ruby>说<rt>shuō</rt></ruby>："<ruby>谁<rt>shuí</rt></ruby><ruby>能<rt>néng</rt></ruby><ruby>穿<rt>chuān</rt></ruby><ruby>过<rt>guò</rt></ruby><ruby>瀑<rt>pù</rt></ruby><ruby>布<rt>bù</rt></ruby><ruby>找<rt>zhǎo</rt></ruby><ruby>到<rt>dào</rt></ruby><ruby>里<rt>lǐ</rt></ruby><ruby>面<rt>miàn</rt></ruby><ruby>的<rt>de</rt></ruby><ruby>秘<rt>mì</rt></ruby><ruby>密<rt>mì</rt></ruby>，<ruby>我<rt>wǒ</rt></ruby><ruby>们<rt>men</rt></ruby><ruby>就<rt>jiù</rt></ruby><ruby>叫<rt>jiào</rt></ruby><ruby>他<rt>tā</rt></ruby><span class="hl"><ruby>大<rt>dà</rt></ruby><ruby>王<rt>wáng</rt></ruby></span>！"</p>
+      <p><ruby>小<rt>xiǎo</rt></ruby><ruby>猴<rt>hóu</rt></ruby><ruby>子<rt>zi</rt></ruby><ruby>一<rt>yī</rt></ruby><ruby>点<rt>diǎn</rt></ruby><ruby>也<rt>yě</rt></ruby><ruby>不<rt>bù</rt></ruby><ruby>怕<rt>pà</rt></ruby>，"<ruby>嗖<rt>sōu</rt></ruby>"<ruby>的<rt>de</rt></ruby><ruby>一<rt>yī</rt></ruby><ruby>下<rt>xià</rt></ruby><ruby>就<rt>jiù</rt></ruby><ruby>跳<rt>tiào</rt></ruby><ruby>进<rt>jìn</rt></ruby><ruby>了<rt>le</rt></ruby><ruby>瀑<rt>pù</rt></ruby><ruby>布<rt>bù</rt></ruby><ruby>里<rt>lǐ</rt></ruby>。<ruby>你<rt>nǐ</rt></ruby><ruby>们<rt>men</rt></ruby><ruby>猜<rt>cāi</rt></ruby><ruby>他<rt>tā</rt></ruby><ruby>发<rt>fā</rt></ruby><ruby>现<rt>xiàn</rt></ruby><ruby>了<rt>le</rt></ruby><ruby>什<rt>shén</rt></ruby><ruby>么<rt>me</rt></ruby>？</p>
+      <p><ruby>瀑<rt>pù</rt></ruby><ruby>布<rt>bù</rt></ruby><ruby>里<rt>lǐ</rt></ruby><ruby>面<rt>miàn</rt></ruby><ruby>有<rt>yǒu</rt></ruby><ruby>一<rt>yī</rt></ruby><ruby>个<rt>ge</rt></ruby><ruby>好<rt>hǎo</rt></ruby><ruby>大<rt>dà</rt></ruby><ruby>好<rt>hǎo</rt></ruby><ruby>大<rt>dà</rt></ruby><ruby>的<rt>de</rt></ruby><ruby>家<rt>jiā</rt></ruby>！<ruby>有<rt>yǒu</rt></ruby><ruby>石<rt>shí</rt></ruby><ruby>头<rt>tou</rt></ruby><ruby>桌<rt>zhuō</rt></ruby><ruby>子<rt>zi</rt></ruby>、<ruby>石<rt>shí</rt></ruby><ruby>头<rt>tou</rt></ruby><ruby>椅<rt>yǐ</rt></ruby><ruby>子<rt>zi</rt></ruby>、<ruby>石<rt>shí</rt></ruby><ruby>头<rt>tou</rt></ruby><ruby>床<rt>chuáng</rt></ruby>。</p>
+      <p><ruby>其<rt>qí</rt></ruby><ruby>他<rt>tā</rt></ruby><ruby>猴<rt>hóu</rt></ruby><ruby>子<rt>zi</rt></ruby><ruby>们<rt>men</rt></ruby><ruby>看<rt>kàn</rt></ruby><ruby>到<rt>dào</rt></ruby><ruby>以<rt>yǐ</rt></ruby><ruby>后<rt>hòu</rt></ruby>，<ruby>都<rt>dōu</rt></ruby><ruby>好<rt>hǎo</rt></ruby><ruby>开<rt>kāi</rt></ruby><ruby>心<rt>xīn</rt></ruby>！<ruby>他<rt>tā</rt></ruby><ruby>们<rt>men</rt></ruby><ruby>说<rt>shuō</rt></ruby><ruby>话<rt>huà</rt></ruby><ruby>算<rt>suàn</rt></ruby><ruby>数<rt>shù</rt></ruby>，<ruby>让<rt>ràng</rt></ruby><ruby>小<rt>xiǎo</rt></ruby><ruby>猴<rt>hóu</rt></ruby><ruby>子<rt>zi</rt></ruby><ruby>当<rt>dāng</rt></ruby><ruby>了<rt>le</rt></ruby><ruby>大<rt>dà</rt></ruby><ruby>王<rt>wáng</rt></ruby>。</p>
+      <p><ruby>从<rt>cóng</rt></ruby><ruby>此<rt>cǐ</rt></ruby><ruby>以<rt>yǐ</rt></ruby><ruby>后<rt>hòu</rt></ruby>，<ruby>小<rt>xiǎo</rt></ruby><ruby>猴<rt>hóu</rt></ruby><ruby>子<rt>zi</rt></ruby><ruby>就<rt>jiù</rt></ruby><ruby>叫<rt>jiào</rt></ruby>——<span class="hl"><ruby>美<rt>měi</rt></ruby><ruby>猴<rt>hóu</rt></ruby><ruby>王<rt>wáng</rt></ruby></span>！🎉</p>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">✍️ 学汉字</div>
+    <p style="color:#999; font-size:0.85em; margin-bottom:14px;">点击汉字看小故事 👆</p>
+    <div class="char-grid">
+      <div class="char-card" onclick="toggleChar(this)"><span class="char">山</span><div class="pinyin">shān</div><div class="meaning">mountain</div><div class="story-tip">像三座小山连在一起！中间那座最高 🏔️</div></div>
+      <div class="char-card" onclick="toggleChar(this)"><span class="char">石</span><div class="pinyin">shí</div><div class="meaning">stone</div><div class="story-tip">山崖上面掉下来的石头 🪨</div></div>
+      <div class="char-card" onclick="toggleChar(this)"><span class="char">大</span><div class="pinyin">dà</div><div class="meaning">big</div><div class="story-tip">一个人张开双臂，好大好大 👐</div></div>
+      <div class="char-card" onclick="toggleChar(this)"><span class="char">天</span><div class="pinyin">tiān</div><div class="meaning">sky / day</div><div class="story-tip">"大"字头上加一横 = 天 ☀️</div></div>
+      <div class="char-card" onclick="toggleChar(this)"><span class="char">王</span><div class="pinyin">wáng</div><div class="meaning">king</div><div class="story-tip">天、地、人连起来 = 王 👑</div></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">🎮 闯关问答</div>
+    <div id="quizArea">
+      <div class="quiz-item" id="q1">
+        <div class="quiz-q"><ruby>第<rt>dì</rt></ruby>1<ruby>题<rt>tí</rt></ruby>：<ruby>美<rt>měi</rt></ruby><ruby>猴<rt>hóu</rt></ruby><ruby>王<rt>wáng</rt></ruby><ruby>是<rt>shì</rt></ruby><ruby>从<rt>cóng</rt></ruby><ruby>哪<rt>nǎ</rt></ruby><ruby>里<rt>lǐ</rt></ruby><ruby>出<rt>chū</rt></ruby><ruby>来<rt>lái</rt></ruby><ruby>的<rt>de</rt></ruby>？</div>
+        <div class="quiz-opt" onclick="checkAnswer(this,false,1)">A. <ruby>树<rt>shù</rt></ruby><ruby>上<rt>shàng</rt></ruby> 🌳</div>
+        <div class="quiz-opt" onclick="checkAnswer(this,true,1)">B. <ruby>石<rt>shí</rt></ruby><ruby>头<rt>tou</rt></ruby><ruby>里<rt>lǐ</rt></ruby> 🪨</div>
+        <div class="quiz-opt" onclick="checkAnswer(this,false,1)">C. <ruby>水<rt>shuǐ</rt></ruby><ruby>里<rt>lǐ</rt></ruby> 💧</div>
+      </div>
+      <div class="quiz-item" id="q2">
+        <div class="quiz-q"><ruby>第<rt>dì</rt></ruby>2<ruby>题<rt>tí</rt></ruby>：<ruby>花<rt>huā</rt></ruby><ruby>果<rt>guǒ</rt></ruby><ruby>山<rt>shān</rt></ruby><ruby>上<rt>shàng</rt></ruby><ruby>有<rt>yǒu</rt></ruby><ruby>什<rt>shén</rt></ruby><ruby>么<rt>me</rt></ruby>？</div>
+        <div class="quiz-opt" onclick="checkAnswer(this,true,2)">A. <ruby>大<rt>dà</rt></ruby><ruby>瀑<rt>pù</rt></ruby><ruby>布<rt>bù</rt></ruby> 🌊</div>
+        <div class="quiz-opt" onclick="checkAnswer(this,false,2)">B. <ruby>大<rt>dà</rt></ruby><ruby>海<rt>hǎi</rt></ruby> 🌊</div>
+        <div class="quiz-opt" onclick="checkAnswer(this,false,2)">C. <ruby>大<rt>dà</rt></ruby><ruby>沙<rt>shā</rt></ruby><ruby>漠<rt>mò</rt></ruby> 🏜️</div>
+      </div>
+      <div class="quiz-item" id="q3">
+        <div class="quiz-q"><ruby>第<rt>dì</rt></ruby>3<ruby>题<rt>tí</rt></ruby>：<ruby>其<rt>qí</rt></ruby><ruby>他<rt>tā</rt></ruby><ruby>猴<rt>hóu</rt></ruby><ruby>子<rt>zi</rt></ruby><ruby>让<rt>ràng</rt></ruby><ruby>小<rt>xiǎo</rt></ruby><ruby>猴<rt>hóu</rt></ruby><ruby>子<rt>zi</rt></ruby><ruby>当<rt>dāng</rt></ruby><ruby>了<rt>le</rt></ruby><ruby>什<rt>shén</rt></ruby><ruby>么<rt>me</rt></ruby>？</div>
+        <div class="quiz-opt" onclick="checkAnswer(this,false,3)">A. <ruby>老<rt>lǎo</rt></ruby><ruby>师<rt>shī</rt></ruby> 👩‍🏫</div>
+        <div class="quiz-opt" onclick="checkAnswer(this,true,3)">B. <ruby>大<rt>dà</rt></ruby><ruby>王<rt>wáng</rt></ruby> 👑</div>
+        <div class="quiz-opt" onclick="checkAnswer(this,false,3)">C. <ruby>厨<rt>chú</rt></ruby><ruby>师<rt>shī</rt></ruby> 👨‍🍳</div>
+      </div>
+    </div>
+    <div class="result-box" id="resultBox"></div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">🗣️ 观音姐姐想和你说</div>
+    <div class="chat-bubble">
+      <button class="mini-play" onclick="speakChat(this, 'chat1.mp3')">🔊</button>
+      <div class="content">
+        <div class="speaker">🙏 观音姐姐</div>
+        <div class="msg"><ruby>小<rt>xiǎo</rt></ruby>Laura，<ruby>你<rt>nǐ</rt></ruby><ruby>觉<rt>jué</rt></ruby><ruby>得<rt>de</rt></ruby><ruby>美<rt>měi</rt></ruby><ruby>猴<rt>hóu</rt></ruby><ruby>王<rt>wáng</rt></ruby><ruby>厉<rt>lì</rt></ruby><ruby>害<rt>hài</rt></ruby><ruby>吗<rt>ma</rt></ruby>？<ruby>你<rt>nǐ</rt></ruby><ruby>最<rt>zuì</rt></ruby><ruby>喜<rt>xǐ</rt></ruby><ruby>欢<rt>huan</rt></ruby><ruby>他<rt>tā</rt></ruby><ruby>哪<rt>nǎ</rt></ruby><ruby>一<rt>yī</rt></ruby><ruby>点<rt>diǎn</rt></ruby><ruby>呀<rt>ya</rt></ruby>？</div>
+      </div>
+    </div>
+    <div class="chat-bubble">
+      <button class="mini-play" onclick="speakChat(this, 'chat2.mp3')">🔊</button>
+      <div class="content">
+        <div class="speaker">🙏 观音姐姐</div>
+        <div class="msg"><ruby>如<rt>rú</rt></ruby><ruby>果<rt>guǒ</rt></ruby><ruby>你<rt>nǐ</rt></ruby><ruby>是<rt>shì</rt></ruby><ruby>那<rt>nà</rt></ruby><ruby>只<rt>zhī</rt></ruby><ruby>小<rt>xiǎo</rt></ruby><ruby>猴<rt>hóu</rt></ruby><ruby>子<rt>zi</rt></ruby>，<ruby>你<rt>nǐ</rt></ruby><ruby>敢<rt>gǎn</rt></ruby><ruby>跳<rt>tiào</rt></ruby><ruby>进<rt>jìn</rt></ruby><ruby>瀑<rt>pù</rt></ruby><ruby>布<rt>bù</rt></ruby><ruby>吗<rt>ma</rt></ruby>？<ruby>为<rt>wèi</rt></ruby><ruby>什<rt>shén</rt></ruby><ruby>么<rt>me</rt></ruby>？</div>
+      </div>
+    </div>
+    <audio id="chatAudio" preload="auto"></audio>
+  </div>
+
+  <div class="footer">🙏 观音姐姐 · 西游记中文学习 · 第1课 / 共30课</div>
+</div>
+
+<script>
+let correctCount = 0, answered = 0;
+function toggleChar(el) { el.classList.toggle('active'); }
+function checkAnswer(el, isCorrect, qNum) {
+  const item = document.getElementById('q' + qNum);
+  const opts = item.querySelectorAll('.quiz-opt');
+  opts.forEach(o => { o.classList.add('disabled'); if (o.textContent.includes('石头里') || o.textContent.includes('大瀑布') || o.textContent.includes('大王')) o.classList.add('correct'); });
+  if (isCorrect) { el.classList.add('correct'); correctCount++; } else { el.classList.add('wrong'); }
+  answered++;
+  if (answered === 3) {
+    const box = document.getElementById('resultBox');
+    box.style.display = 'block';
+    if (correctCount === 3) { box.className = 'result-box perfect'; box.innerHTML = '🎉 太棒了！全对！你是最棒的！🌟'; launchConfetti(); }
+    else { box.className = 'result-box good'; box.innerHTML = '👏 答对了 ' + correctCount + '/3 题！继续加油！💪'; }
+  }
+}
+function playAudio() {
+  const audio = document.getElementById('storyAudio');
+  const btn = document.getElementById('playBtn');
+  const label = document.getElementById('playLabel');
+  if (audio.paused) { audio.play(); btn.classList.add('playing'); label.textContent = '正在播放中...'; }
+  else { audio.pause(); btn.classList.remove('playing'); label.textContent = '观音姐姐讲故事'; }
+  audio.onended = function() { btn.classList.remove('playing'); label.textContent = '再听一遍'; };
+}
+let chatBtn = null;
+function speakChat(btn, src) {
+  const audio = document.getElementById('chatAudio');
+  if (chatBtn === btn && !audio.paused) { audio.pause(); btn.classList.remove('playing'); btn.textContent = '🔊'; chatBtn = null; return; }
+  if (chatBtn) { chatBtn.classList.remove('playing'); chatBtn.textContent = '🔊'; }
+  audio.src = src;
+  chatBtn = btn;
+  btn.classList.add('playing'); btn.textContent = '⏸';
+  audio.play();
+  audio.onended = function() { btn.classList.remove('playing'); btn.textContent = '🔊'; chatBtn = null; };
+}
+function launchConfetti() {
+  const emojis = ['🎉','🌟','⭐','🎊','✨','🎈','💫','🏆'];
+  for (let i = 0; i < 20; i++) { setTimeout(() => { const el = document.createElement('div'); el.className = 'confetti'; el.textContent = emojis[i % emojis.length]; el.style.left = Math.random() * 100 + 'vw'; el.style.animationDuration = (2 + Math.random() * 2) + 's'; document.body.appendChild(el); setTimeout(() => el.remove(), 4000); }, i * 150); }
+}
+</script>
+</body>
+</html>
